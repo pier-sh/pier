@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""SessionStart: one fixed orchestrator reminder."""
+"""SessionStart: one fixed orchestrator reminder, unless PIER_ORCHESTRATOR=off."""
 from __future__ import annotations
 
 import json
+import os
 import sys
 
 REMINDER = (
@@ -20,6 +21,13 @@ REMINDER = (
 
 
 def main():
+    mode = os.environ.get("PIER_ORCHESTRATOR", "on")
+    if mode == "off":
+        return 0
+    if mode != "on":
+        print(f"orchestrator_reminder: PIER_ORCHESTRATOR must be on or off, got {mode!r}",
+              file=sys.stderr)
+        return 1
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "SessionStart",
         "additionalContext": REMINDER,

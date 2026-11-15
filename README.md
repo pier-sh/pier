@@ -95,6 +95,19 @@ context, costs an extra request, and another command routes around it. This stee
 model; it is not a sandbox (`curl` still does what `WebFetch` did), and `--bare`,
 `--safe-mode` and `disableAllHooks` skip the reminder.
 
+The switch is the environment variable `PIER_ORCHESTRATOR`: unset or `on` injects the
+reminder, `off` makes the hook print nothing (both skills stay installed), any other
+value is an error. Set it wherever Claude Code reads `env`:
+
+```json
+{ "env": { "PIER_ORCHESTRATOR": "off" } }
+```
+
+In a project's `.claude/settings.local.json` it turns that project off; in
+`~/.claude/settings.json` it turns every project off, and a project sets `on` to opt
+back in, since project settings override user settings. `PIER_ORCHESTRATOR=off claude`
+covers one launch. It applies from the next session.
+
 ## Development
 
 ```bash

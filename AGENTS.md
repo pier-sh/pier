@@ -19,7 +19,8 @@ byte pier prints costs its tokens.
 - `.claude-plugin/`: `plugin.json` + `marketplace.json`, so the repo installs as a Claude
   Code plugin from its own marketplace.
 - `hooks/hooks.json` + `scripts/<event>/<job>.py`: plugin hooks for orchestrator mode,
-  one job per script; today only `scripts/session-start/orchestrator_reminder.py`.
+  one job per script; today only `scripts/session-start/orchestrator_reminder.py`,
+  silent when `PIER_ORCHESTRATOR=off`.
   Tool limits live in user settings (README, Orchestrator mode). Tests:
   `tests/test_<job>.py`.
 

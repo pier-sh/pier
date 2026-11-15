@@ -16,9 +16,12 @@ PLUGIN_JSON = ROOT / ".claude-plugin" / "plugin.json"
 
 
 class SessionStartTest(unittest.TestCase):
-    def run_hook(self, stdin="ignored stdin"):
+    def run_hook(self, stdin="ignored stdin", mode=None):
+        env = {k: v for k, v in os.environ.items() if k != "PIER_ORCHESTRATOR"}
+        if mode is not None:
+            env["PIER_ORCHESTRATOR"] = mode
         return subprocess.run([sys.executable, str(HOOK)], input=stdin, text=True,
-                              capture_output=True, timeout=30)
+                              capture_output=True, timeout=30, env=env)
 
     def reminder(self, proc):
         self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -70,6 +73,18 @@ class SessionStartTest(unittest.TestCase):
         self.assertEqual(handler["command"], "python3")
         self.assertEqual(handler["args"], ["${CLAUDE_PLUGIN_ROOT}/scripts/session-start/orchestrator_reminder.py"])
         self.assertNotIn("onFailure", handler)
+
+    def test_mode_on_matches_unset(self):
+        self.assertEqual(self.reminder(self.run_hook(mode="on")), self.reminder(self.run_hook()))
+
+    def test_mode_off_prints_nothing(self):
+        proc = self.run_hook(mode="off")
+        self.assertEqual((proc.returncode, proc.stdout, proc.stderr), (0, "", ""))
+
+    def test_unknown_mode_fails(self):
+        proc = self.run_hook(mode="0")
+        self.assertEqual((proc.returncode, proc.stdout), (1, ""))
+        self.assertIn("PIER_ORCHESTRATOR must be on or off, got '0'", proc.stderr)
 
     def test_plugin_has_no_mode_option(self):
         plugin = json.loads(PLUGIN_JSON.read_text(encoding="utf-8"))

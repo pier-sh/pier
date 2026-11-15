@@ -3,7 +3,8 @@
 A Claude Code plugin that makes the main session an orchestrator. The main model keeps
 the decisions, specs and verdicts; legwork (codebase sweeps, web lookups, multi-file
 edits, long runs) goes to [Pi](https://pi.dev) agents on whatever model you choose,
-through the bundled `pier` skill. Only each agent's final reply enters the main context.
+through the bundled `pier` skill, and multi-part work follows the `orchestrate` skill's
+plan → execute → evaluate loop. Only each agent's final reply enters the main context.
 
 Why it pays: Claude Code re-sends the whole context on every request, so a file read in
 the main session is paid for again on every later turn until compaction. A delegated
@@ -12,8 +13,9 @@ read is paid once, in Pi's session, often by a cheaper model.
 | Part | Where | Job |
 |---|---|---|
 | `pier` skill | [`skills/pier/`](skills/pier/README.md) | The delegation tool: a dependency-free CLI that turns agent Markdown files into Pi runs. Also works without the plugin, in any agent that runs shell commands |
-| Agents | [`skills/pier/agents/`](skills/pier/agents/) | `chore`, `debugger`, `librarian`, `researcher`, `reviewer`, `worker`; add your own as Markdown |
-| Session reminder | [`hooks/hooks.json`](hooks/hooks.json), [`scripts/session-start/`](scripts/session-start/) | Tells the main session what counts as legwork |
+| `orchestrate` skill | [`skills/orchestrate/`](skills/orchestrate/SKILL.md) | The loop for multi-part work: a plan with checkable acceptance criteria, parallel waves of pier runs, an independent `evaluator` run before reporting done. Uses pier; pier does not depend on it |
+| Agents | [`skills/pier/agents/`](skills/pier/agents/) | `chore`, `debugger`, `evaluator`, `librarian`, `researcher`, `reviewer`, `worker`; add your own as Markdown |
+| Session reminder | [`hooks/hooks.json`](hooks/hooks.json), [`scripts/session-start/`](scripts/session-start/) | Tells the main session what counts as legwork and when the `orchestrate` loop applies |
 | Settings recipe | [below](#set-up-the-orchestrator) | Output limits and permission denies: Claude Code settings, not code |
 
 ## Requirements
@@ -29,7 +31,7 @@ claude plugin marketplace add chengzi-io/pier
 claude plugin install pier@pier
 ```
 
-This installs the skill and the reminder. For the skill alone in another agent, see
+This installs both skills and the reminder. For the pier skill alone in another agent, see
 [`skills/pier/README.md`](skills/pier/README.md#installation).
 
 The plugin pins no version, so each commit on `main` is a new one. Third-party
@@ -80,10 +82,15 @@ foreground `pier run` too, so run pier in the background, as `SKILL.md` says.
 **3. Session reminder**, the plugin's only hook: on `SessionStart` (`startup|clear|compact`),
 [`orchestrator_reminder.py`](scripts/session-start/orchestrator_reminder.py) injects
 
-> This is an orchestrator session: legwork is decomposed into bounded tasks and delegated through the pier skill; decisions, specs and verdicts stay here. Legwork means codebase sweeps, web lookups, multi-file edits, long runs, or any step needing over three exploratory commands. Bash here is for checks: git status/diff, one test run, `sed -n` on a cited range.
+> This is an orchestrator session: legwork is decomposed into bounded tasks and delegated through the pier skill; decisions, specs, integration and verdicts stay here. A substantive request (several deliverables, or new code beyond a small edit) runs the orchestrate skill's loop, loaded before the first dispatch: a written plan with checkable acceptance criteria, waves of parallel pier runs, then an independent evaluator run. Independent tasks start together in one wave, not one after another. Work is reported done only after the evaluator has checked the integrated result against those criteria. Legwork means codebase sweeps, web lookups, multi-file edits, long runs, or any step needing over three exploratory commands.
 
 It is phrased as fact because hook text framed as commands can trip Claude's
-prompt-injection defenses. There is no `PreToolUse` gate: a hook denial never shrinks
+prompt-injection defenses. The reminder carries only the rules that must hold on every
+turn and is re-injected after compaction; the loop's details live in the `orchestrate`
+skill, loaded when a request needs it, and the pier skill only covers calling Pi. Left
+to its own judgment, the main session split work by stage, ran one task after another
+and checked results itself; it followed an explicit rule at once, so the rules are
+written down. There is no `PreToolUse` gate: a hook denial never shrinks
 context, costs an extra request, and another command routes around it. This steers a
 model; it is not a sandbox (`curl` still does what `WebFetch` did), and `--bare`,
 `--safe-mode` and `disableAllHooks` skip the reminder.

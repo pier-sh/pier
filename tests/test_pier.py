@@ -339,14 +339,14 @@ class DiscoveryTests(Base):
     def test_unknown_agent_lists_available(self):
         r = self.pier("run", "nope", "t")
         self.assertEqual(r.returncode, 2)
-        for n in ("chore", "debugger", "librarian", "researcher", "reviewer", "worker"):
+        for n in ("chore", "debugger", "evaluator", "librarian", "researcher", "reviewer", "worker"):
             self.assertIn(n, r.stderr)
         self.assertEqual(self.calls(), [])
 
     def test_list_is_toon_table(self):
         r = self.pier("agents", "list")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(r.stdout.startswith("[6]{name,model,description}:"), r.stdout)
+        self.assertTrue(r.stdout.startswith("[7]{name,model,description}:"), r.stdout)
         self.assertIn('\n  reviewer,"",', r.stdout)  # no model: Pi's default
         self.write_agent(".pier/agents/m.md", "---\nname: m\nmodel: zai/glm:low\n---\nB\n")
         self.assertIn('\n  m,"zai/glm:low",', self.pier("agents", "list").stdout)

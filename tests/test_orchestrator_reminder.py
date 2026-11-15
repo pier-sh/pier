@@ -29,14 +29,22 @@ class SessionStartTest(unittest.TestCase):
 
     def test_emits_one_short_factual_reminder(self):
         text = self.reminder(self.run_hook())
-        self.assertLessEqual(len(text), 400)
+        self.assertLessEqual(len(text), 900)
         for phrase in ("delegated through the pier skill",
-                       "decisions, specs and verdicts stay here",
-                       "over three exploratory commands",
-                       "Bash here is for checks"):
+                       "decisions, specs, integration and verdicts stay here",
+                       "orchestrate skill's loop",
+                       "Independent tasks start together in one wave",
+                       "reported done only after the evaluator",
+                       "over three exploratory commands"):
             self.assertIn(phrase, text)
         self.assertNotIn("You must", text)
         self.assertNotIn("agents list", text)
+
+    def test_skill_and_agent_it_names_exist(self):
+        skill = (ROOT / "skills" / "orchestrate" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertTrue(skill.startswith("---\nname: orchestrate\n"))
+        self.assertIn("`evaluator`", skill)
+        self.assertTrue((ROOT / "skills" / "pier" / "agents" / "evaluator.md").is_file())
 
     def test_readme_quotes_the_reminder(self):
         text = self.reminder(self.run_hook())

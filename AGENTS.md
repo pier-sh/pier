@@ -6,10 +6,12 @@ byte pier prints costs its tokens.
 
 ## Layout
 
-- `skills/pier/` is the skill (and the plugin's only skill): `SKILL.md` is what the host
-  agent reads, `references/agent-authoring.md` is the frontmatter reference (read only
-  when writing agents), `README.md` documents the skill and CLI for humans. The root
-  `README.md` covers the plugin as a whole.
+- `skills/pier/` is the delegation tool: `SKILL.md` is what the host agent reads,
+  `references/agent-authoring.md` is the frontmatter reference (read only when writing
+  agents), `README.md` documents the skill and CLI for humans. The root `README.md`
+  covers the plugin as a whole.
+- `skills/orchestrate/SKILL.md` is the plan → execute → evaluate loop for multi-part
+  work. It uses pier; the pier skill covers only calling Pi and never refers to it.
 - `skills/pier/scripts/pier`: CLI entry (argparse, commands). `pier_agents.py`: frontmatter,
   lookup, validate. `pi_runtime.py`: RunSpec -> Pi flags, running Pi, output budget.
   `pi_state.py`: `$PIER_HOME`, sidecars, locks, worktrees. `toon.py`: TOON encoder.
@@ -42,7 +44,7 @@ byte pier prints costs its tokens.
 
 - A CLI or frontmatter change updates `skills/pier/SKILL.md`, `skills/pier/README.md`,
   `skills/pier/references/agent-authoring.md` and tests in the same change.
-- SKILL.md is loaded on every use: add a line only if it changes what the caller
-  types or prevents a retry.
+- A SKILL.md is loaded on every use: add a line only if it changes what the caller
+  types or does, or prevents a retry.
 - Test: `python3 -m unittest discover -s tests` (mock Pi, no model calls);
   `PIER_TEST_REAL_PI=$(command -v pi)` adds a real-Pi argv check.

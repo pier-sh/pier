@@ -52,9 +52,10 @@ leads with the result and cites `path:line`: spot-check it, do not redo the work
   full-text path on stdout's last line: read that file, do not re-run.
 - Runs take minutes: run pier in the background (Claude Code: Bash
   `run_in_background: true`); you are notified at exit, so do not poll. Read its output
-  file with Read, not `cat`/`tail`: Bash output may be capped. Independent
-  tasks = one background `pier run` each, in parallel. If pier is killed, Pi stops too
-  and pier exits 128+signal with a `failed` line: `pier send <ref> "continue"`.
+  file with Read, not `cat`/`tail`: Bash output may be capped. Up to 4 runs per calling
+  session and 8 in all run at once (`PIER_MAX_RUNNING_PER_SESSION`, `PIER_MAX_RUNNING`);
+  more wait for a slot. If pier is killed, Pi stops too and pier exits 128+signal with
+  a `failed` line: `pier send <ref> "continue"`.
 - `--worktree`: a clean worktree is removed at exit; a changed one is kept (path on
   stderr) for you to review, and `send` continues in it.
 - `send` while that session's turn is running fails (exit 2): wait for the first.

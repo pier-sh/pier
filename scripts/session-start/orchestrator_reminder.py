@@ -7,10 +7,15 @@ import sys
 
 REMINDER = (
     "This is an orchestrator session: legwork is decomposed into bounded tasks "
-    "and delegated through the pier skill; decisions, specs and verdicts stay here. "
-    "Legwork means codebase sweeps, web lookups, multi-file edits, long runs, or any "
-    "step needing over three exploratory commands. Bash here is for checks: "
-    "git status/diff, one test run, `sed -n` on a cited range."
+    "and delegated through the pier skill; decisions, specs, integration and verdicts "
+    "stay here. A substantive request (several deliverables, or new code beyond a small "
+    "edit) runs the orchestrate skill's loop, loaded before the first dispatch: a "
+    "written plan with checkable acceptance criteria, waves of parallel pier runs, then "
+    "an independent evaluator run. Independent tasks start together in one wave, not "
+    "one after another. Work is reported done only after the evaluator has checked the "
+    "integrated result against those criteria. Legwork means codebase sweeps, web "
+    "lookups, multi-file edits, long runs, or any step needing over three exploratory "
+    "commands."
 )
 
 
